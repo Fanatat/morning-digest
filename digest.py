@@ -93,7 +93,10 @@ def analyse(sku, product, days):
                           "реклама вчера, ₽": round(last["ads"])})
             if last["orders"]:
                 facts["средняя цена вчера, ₽"] = round(last["revenue"] / last["orders"])
-            week_cost = max(week_cost, 7 * fall * base_price * product["margin"])
+            # Себестоимость штуки не меняется от цены на витрине: подняли цену — с каждой продажи остаётся больше
+            unit_cost = base_price * (1 - product["margin"])
+            earned = [d["revenue"] - d["orders"] * unit_cost - d["ads"] for d in days]
+            week_cost = max(week_cost, 7 * (sum(earned[:-1]) / len(before) - earned[-1]))
 
         revenue, ads = sum(d["revenue"] for d in days), sum(d["ads"] for d in days)
         limit = revenue * product["margin"] * ADS_SHARE_OF_MARGIN
@@ -162,8 +165,8 @@ def advice_prompt(cards):
 
 
 def add_advice(cards):
-    """Дописывает в карточки совет. Не прошёл проверку или ИИ недоступен — берём типовой."""
-    answer, note = {}, None
+    """Дописывает совет в карточки, которые покажем подробно. Не прошёл проверку или ИИ недоступен — берём типовой."""
+    cards, answer, note = cards[:SHOW], {}, None
     if not os.environ.get("LLM_KEY"):
         note = "ключ нейросети не задан"
     elif cards:
@@ -191,7 +194,7 @@ def problem_lines(c):
     if "out" in c["signals"]:
         out.append("Закончился" + (f", а реклама идёт: {rub(f['реклама вчера, ₽'])} за вчера" if f["реклама вчера, ₽"] else ""))
     if "stock" in c["signals"]:
-        out.append(f"Остатка на {f['хватит на дней']} дн., поставка едет {f['срок поставки после заказа, дней']}")
+        out.append(f"Остатка на {f['хватит на дней']} дн., а новую поставку везти {f['срок поставки после заказа, дней']}")
     if "drop" in c["signals"]:
         out.append(f"Заказы упали на {f['падение, %']}%: {f['заказов вчера']} вместо {f['заказов в день до этого']}")
     if "ads" in c["signals"]:
@@ -199,9 +202,10 @@ def problem_lines(c):
     return out
 
 
-def render(cards, total, date):
+def render(cards, sales, date):
     _, m, d = date.split("-")
-    head = f"<b>Сводка за {int(d)} {MONTHS[int(m) - 1]}</b>\n"
+    total, revenue, ads = len(sales), *(sum(days[-1][k] for days in sales.values()) for k in ("revenue", "ads"))
+    head = f"<b>Сводка за {int(d)} {MONTHS[int(m) - 1]}</b>\nВыручка {rub(revenue)}, реклама {rub(ads)}\n"
     if not cards:
         return head + f"Все товары ({total}) в норме, делать ничего не нужно."
     parts = [head + f"Требуют внимания: {len(cards)} из {total}. Сверху те, где промедление дороже."]
@@ -211,7 +215,7 @@ def render(cards, total, date):
                      + f"\nНеделя без действий: около {rub(c['week_cost'])}\n→ {html.escape(c['advice'])}")
     if cards[SHOW:]:
         parts.append("Ещё: " + "; ".join(f"{html.escape(c['name'])} — {problem_lines(c)[0].lower()}" for c in cards[SHOW:]))
-    if any(c["by"] == "шаблон" for c in cards[:SHOW]):
+    if any(c.get("by") == "шаблон" for c in cards[:SHOW]):
         parts.append("<i>Часть советов типовые: ответ ИИ не получен или не прошёл проверку.</i>")
     return "\n\n".join(parts)
 
@@ -250,17 +254,17 @@ def main():
     cards = find_signals(products, sales)
     print(f"Данные за {date}: товаров {len(sales)}, с сигналами {len(cards)}")
     add_advice(cards)
-    for c in cards:
+    for c in cards[:SHOW]:
         print(f"  {c['sku']:<11}{'+'.join(c['signals']):<12}совет: {c['by']}" + (f" ({c['rejected']})" if c["rejected"] else ""))
-    text = render(cards, len(sales), date)
+    text = render(cards, sales, date)
     if args.dry_run:
         print("\n" + html.unescape(re.sub(r"</?[bi]>", "", text)))
-    else:
-        send(text)
-        print("Отправлено в Telegram")
+        return
+    send(text)
+    print("Отправлено в Telegram")
     out = ROOT / "results" / f"{date}.json"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps({"date": date, "sent": not args.dry_run, "cards": cards, "message": text},
+    out.write_text(json.dumps({"date": date, "cards": cards, "message": text},
                               ensure_ascii=False, indent=2) + "\n", "utf-8")
 
 

@@ -1,10 +1,14 @@
 """Проверки. python3 check.py — правила и фильтр ответов ИИ, без сети и ключей.
 python3 check.py --ai 10 — ещё и прогнать нейросеть 10 раз: советы и отвергнутый вариант,
 где она считает сигналы сама (нужен LLM_KEY)."""
+import json
+import os
 import sys
+import tempfile
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import digest
 
@@ -33,6 +37,44 @@ def test_filter():
     assert digest.check(plaid, "Закажите поставку, не увеличивайте рекламу.") is None
     assert digest.check(cards["MUG-12"], "Снизьте рекламу кружки 350 мл до 11% выручки.") is None  # 350 — из названия
     assert digest.check(pan, None) and digest.check(pan, "")
+
+
+def test_week_cost():
+    # Сковорода: себестоимость 1900 × 68 % = 1292 ₽. Было 59 850 − 31,5 × 1292 − 5550 = 13 602 ₽ в день,
+    # стало 41 610 − 19 × 1292 − 5400 = 11 662 ₽. Разница за неделю — 13 580 ₽
+    assert cards["PAN-07"]["week_cost"] == 13600
+    # Шторы: в потерю входит и лишняя реклама, 22 898 − 7692 = 15 206 ₽ в день
+    assert cards["CURTAIN-08"]["week_cost"] == 106400
+
+
+def test_bad_days():
+    lamp = {"LAMP-01": sales["LAMP-01"]}
+    assert "в норме" in digest.render(digest.find_signals(products, lamp), lamp, date)  # спокойный день
+
+    real, key = digest.ask_llm, os.environ.get("LLM_KEY")
+    os.environ["LLM_KEY"] = "test"
+    try:
+        for bad in ("не JSON", ["список"], {"PAN-07": 5}, {}):  # ИИ ответил мусором — идут типовые советы
+            digest.ask_llm = lambda _, bad=bad: (json.loads(bad) if isinstance(bad, str) else bad, {})
+            found = digest.find_signals(products, sales)
+            digest.add_advice(found)
+            assert all(c["by"] == "шаблон" and c["advice"] for c in found[:digest.SHOW])
+            assert "типовые" in digest.render(found, sales, date)
+    finally:
+        digest.ask_llm = real
+        os.environ.pop("LLM_KEY") if key is None else os.environ.update(LLM_KEY=key)
+
+    good = (digest.ROOT / "data/sales.csv").read_text("utf-8")
+    with tempfile.TemporaryDirectory() as tmp:
+        for broken in (good.replace(",31500,", ",,"), good.replace("LAMP-01", "LAMP-99"),
+                       good + good.splitlines()[-1] + "\n", good.rsplit("\n", 2)[0]):
+            path = Path(tmp) / "sales.csv"
+            path.write_text(broken, "utf-8")
+            try:
+                digest.load(path, digest.ROOT / "data/products.csv")
+            except SystemExit:
+                continue
+            raise AssertionError("битая таблица прошла")
 
 
 def ask_many(prompt, runs):
@@ -87,7 +129,9 @@ def advice(runs):
 if __name__ == "__main__":
     test_rules()
     test_filter()
-    print("Правила и фильтр: всё верно")
+    test_week_cost()
+    test_bad_days()
+    print("Правила, фильтр и сбои: всё верно")
     if "--ai" in sys.argv:
         digest.load_env()
         runs = int(sys.argv[sys.argv.index("--ai") + 1])

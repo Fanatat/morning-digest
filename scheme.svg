@@ -1,21 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" font-family="Arial, sans-serif" font-size="15" fill="#1c1c1c">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" font-family="Arial, sans-serif" font-size="15" fill="#1c1c1c">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
-<rect width="1000" height="430" fill="#fff"/>
+<rect width="1120" height="400" fill="#fff"/>
 <g stroke="#999" fill="#f5f5f2">
-<rect x="20" y="50" width="190" height="80" rx="8"/><rect x="20" y="170" width="190" height="80" rx="8"/>
-<rect x="530" y="100" width="190" height="100" rx="8" fill="#fff1e6" stroke="#e8873a"/>
-<rect x="790" y="100" width="190" height="100" rx="8" fill="#e8f3fc" stroke="#3b8fd0"/>
-<rect x="530" y="310" width="190" height="80" rx="8"/></g>
-<rect x="270" y="100" width="200" height="100" rx="8" fill="#eaf5ea" stroke="#4a9a55"/>
+<rect x="20" y="40" width="170" height="80" rx="8"/><rect x="20" y="150" width="170" height="80" rx="8"/>
+<rect x="240" y="85" width="190" height="100" rx="8" fill="#eaf5ea" stroke="#4a9a55"/>
+<rect x="480" y="85" width="170" height="100" rx="8" fill="#fff1e6" stroke="#e8873a"/>
+<rect x="700" y="85" width="190" height="100" rx="8" fill="#eaf5ea" stroke="#4a9a55"/>
+<rect x="940" y="85" width="160" height="100" rx="8" fill="#e8f3fc" stroke="#3b8fd0"/>
+<rect x="700" y="290" width="190" height="80" rx="8"/></g>
 <g text-anchor="middle">
-<g font-weight="bold"><text x="115" y="82">sales.csv</text><text x="115" y="202">products.csv</text><text x="370" y="135">Код: правила</text><text x="625" y="135">ИИ: совет</text><text x="885" y="135">Telegram</text><text x="625" y="342">results/дата.json</text></g>
-<text x="115" y="106">продажи за 3 дня</text><text x="115" y="226">маржа, срок поставки</text>
-<text x="370" y="160">кончается, просел,</text><text x="370" y="180">реклама ест маржу</text>
-<text x="625" y="160">причина и действие</text><text x="625" y="180">по готовым цифрам</text>
-<text x="885" y="160">до 5 товаров,</text><text x="885" y="180">дорогие сверху</text>
-<text x="625" y="366">цифры, ответ ИИ, текст</text>
-<g font-size="13" fill="#555"><text x="500" y="88">6 из 12 товаров</text><text x="755" y="88">проверка кодом</text><text x="370" y="290">ИИ молчит или ошибся —</text><text x="370" y="307">цифры уходят с типовым советом</text></g></g>
+<g font-weight="bold"><text x="105" y="74">sales.csv</text><text x="105" y="184">products.csv</text><text x="335" y="118">Код: правила</text><text x="565" y="118">ИИ: совет</text><text x="795" y="118">Код: проверка</text><text x="1020" y="118">Telegram</text><text x="795" y="324">results/дата.json</text></g>
+<text x="105" y="98">продажи за 3 дня</text><text x="105" y="208">маржа, поставка</text>
+<text x="335" y="143">12 товаров → 6,</text><text x="335" y="163">дорогие сверху</text>
+<text x="565" y="143">5 самых дорогих:</text><text x="565" y="163">причина, действие</text>
+<text x="795" y="143">числа из данных?</text><text x="795" y="163">нет → типовой совет</text>
+<text x="1020" y="143">одна сводка</text><text x="1020" y="163">менеджеру</text>
+<text x="795" y="348">цифры, ответ ИИ, текст</text>
+<text x="565" y="248" font-size="13" fill="#555">ИИ не ответил — типовой совет</text></g>
 <g stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#a)">
-<path d="M210 90L240 90L240 135L268 135"/><path d="M210 210L240 210L240 165L268 165"/><path d="M470 150H528"/><path d="M720 150H788"/><path d="M885 200V350H722"/>
-<path d="M370 200V265H765V175H788" stroke-dasharray="5 4"/></g>
+<path d="M190 80H215V120H238"/><path d="M190 190H215V150H238"/><path d="M430 135H478"/><path d="M650 135H698"/><path d="M890 135H938"/><path d="M795 185V288"/>
+<path d="M335 185V225H740V187" stroke-dasharray="5 4"/></g>
 </svg>
