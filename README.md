@@ -21,7 +21,7 @@
 Запустить всё можно за пару минут: нужен только Python 3.10 или новее, никакие дополнительные библиотеки не понадобятся.
 
 ```bash
-git clone [https://github.com/Fanatat/morning-digest](https://github.com/Fanatat/morning-digest) && cd morning-digest
+git clone https://github.com/Fanatat/morning-digest && cd morning-digest
 python3 digest.py --dry-run     # посмотреть сводку в терминале, без ключей
 python3 check.py                # прогнать проверки
 cp .env.example .env            # вписать токен бота, номер чата и ключ ИИ
