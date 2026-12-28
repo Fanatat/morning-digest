@@ -90,7 +90,7 @@ def analyse(sku, product, days):
             facts.update({"заказов вчера": last["orders"], "заказов в день до этого": round(base),
                           "падение, %": round(100 * fall / base), "средняя цена до этого, ₽": round(base_price),
                           "реклама в день до этого, ₽": round(sum(d["ads"] for d in before) / len(before)),
-                          "реклама вчера, ₽": round(last["ads"])})
+                          "реклама вчера, ₽": round(last["ads"]), "остаток": last["stock"]})
             if last["orders"]:
                 facts["средняя цена вчера, ₽"] = round(last["revenue"] / last["orders"])
             # Себестоимость штуки не меняется от цены на витрине: подняли цену — с каждой продажи остаётся больше
@@ -197,6 +197,9 @@ def problem_lines(c):
         out.append(f"Остатка на {f['хватит на дней']} дн., а новую поставку везти {f['срок поставки после заказа, дней']}")
     if "drop" in c["signals"]:
         out.append(f"Заказы упали на {f['падение, %']}%: {f['заказов вчера']} вместо {f['заказов в день до этого']}")
+        price = (f"цена {rub(f['средняя цена вчера, ₽'])} (было {rub(f['средняя цена до этого, ₽'])})"
+                 if "средняя цена вчера, ₽" in f else "продаж вчера не было")
+        out.append(f"Контекст: {price}; реклама {rub(f['реклама вчера, ₽'])} (было {rub(f['реклама в день до этого, ₽'])})")
     if "ads" in c["signals"]:
         out.append(f"Реклама {f['реклама от выручки, %']}% выручки, наш предел {f['наш предел рекламы, %']}% (маржа {f['маржа до рекламы, %']}%)")
     return out
@@ -260,12 +263,12 @@ def main():
     if args.dry_run:
         print("\n" + html.unescape(re.sub(r"</?[bi]>", "", text)))
         return
-    send(text)
-    print("Отправлено в Telegram")
     out = ROOT / "results" / f"{date}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"date": date, "cards": cards, "message": text},
                               ensure_ascii=False, indent=2) + "\n", "utf-8")
+    send(text)
+    print("Отправлено в Telegram")
 
 
 if __name__ == "__main__":

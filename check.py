@@ -24,6 +24,8 @@ def test_rules():
     assert {s: c["signals"] for s, c in cards.items()} == EXPECTED
     assert cards["PLAID-05"]["facts"]["хватит на дней"] == 12  # 330 / ((25+27+28)/3)
     assert cards["PAN-07"]["facts"]["падение, %"] == 40        # 19 против 31,5
+    assert cards["CURTAIN-08"]["facts"]["остаток"] == 700
+    assert any(line.startswith("Контекст:") for line in digest.problem_lines(cards["CURTAIN-08"]))
     assert cards["KNIFE-02"]["facts"]["реклама от выручки, %"] == 12  # 4990 / 41400
     # Ловушки: мелкий разброс, дорогая реклама при высокой марже, малый остаток при быстрой поставке
     assert not {"HOOK-11", "CANDLE-04", "BOX-09"} & set(cards)
