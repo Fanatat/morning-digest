@@ -143,7 +143,7 @@ def check(card, advice):
     if extra:
         return "числа не из данных: " + ", ".join(f"{n:g}" for n in sorted(extra))
     if {"out", "stock"} & set(card["signals"]) and re.search(
-            r"(?<!не )\b(увелич|усил|подним|добав|повыс)\w*\s+(\w+\s+)?(реклам|ставк|бюджет)", advice.lower()):
+            r"(?<!не )\b(увелич|усил|подним|добав|повыс)\w*\s+(\w+\s+)?(реклам|ставк|бюджет|продвижен|трафарет)", advice.lower()):
         return "советует больше рекламы при нехватке товара"
     return None
 

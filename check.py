@@ -36,6 +36,7 @@ def test_filter():
     assert digest.check(pan, "Похоже, дело в цене: была 1 900 ₽, стала 2 190 ₽. Верните прежнюю.") is None
     assert digest.check(pan, "Верните цену 1 990 ₽.")              # числа нет в данных
     assert digest.check(plaid, "Закажите поставку и увеличьте рекламу.")
+    assert digest.check(plaid, "Закажите поставку и усильте продвижение.")
     assert digest.check(plaid, "Закажите поставку, не увеличивайте рекламу.") is None
     assert digest.check(cards["MUG-12"], "Снизьте рекламу кружки 350 мл до 11% выручки.") is None  # 350 — из названия
     assert digest.check(pan, None) and digest.check(pan, "")
