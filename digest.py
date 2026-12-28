@@ -143,7 +143,8 @@ def check(card, advice):
     if extra:
         return "числа не из данных: " + ", ".join(f"{n:g}" for n in sorted(extra))
     if {"out", "stock"} & set(card["signals"]) and re.search(
-            r"(?<!не )\b(увелич|усил|подним|добав|повыс)\w*\s+(\w+\s+)?(реклам|ставк|бюджет|продвижен|трафарет)", advice.lower()):
+            r"(?<!не )\b(увелич|усил|подним|добав|повыс)\w*\s+(?:(?!(?:и|а|но)\b)\w+\s+){0,3}(реклам|ставк|бюджет|продвижен|трафарет)"
+            r"|\bне (останав|остано|сниж|сокращ|отключ)\w*\s+(\w+\s+)?реклам", advice.lower()):
         return "советует больше рекламы при нехватке товара"
     return None
 
@@ -217,7 +218,10 @@ def render(cards, sales, date):
                      + "\n".join(problem_lines(c))
                      + f"\nНеделя без действий: около {rub(c['week_cost'])}\n→ {html.escape(c['advice'])}")
     if cards[SHOW:]:
-        parts.append("Ещё: " + "; ".join(f"{html.escape(c['name'])} — {problem_lines(c)[0].lower()}" for c in cards[SHOW:]))
+        tail = [f"{html.escape(c['name'])} — {problem_lines(c)[0].lower()}" for c in cards[SHOW:2 * SHOW]]
+        if cards[2 * SHOW:]:  # у сообщения Telegram предел 4096 знаков
+            tail.append(f"и ещё товаров: {len(cards) - 2 * SHOW}")
+        parts.append("Ещё: " + "; ".join(tail))
     if any(c.get("by") == "шаблон" for c in cards[:SHOW]):
         parts.append("<i>Часть советов типовые: ответ ИИ не получен или не прошёл проверку.</i>")
     return "\n\n".join(parts)

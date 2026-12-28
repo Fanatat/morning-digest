@@ -37,6 +37,9 @@ def test_filter():
     assert digest.check(pan, "Верните цену 1 990 ₽.")              # числа нет в данных
     assert digest.check(plaid, "Закажите поставку и увеличьте рекламу.")
     assert digest.check(plaid, "Закажите поставку и усильте продвижение.")
+    assert digest.check(plaid, "Увеличьте расходы на рекламу.")
+    assert digest.check(plaid, "Не останавливайте рекламу.")
+    assert digest.check(plaid, "Увеличьте заказ и остановите рекламу.") is None
     assert digest.check(plaid, "Закажите поставку, не увеличивайте рекламу.") is None
     assert digest.check(cards["MUG-12"], "Снизьте рекламу кружки 350 мл до 11% выручки.") is None  # 350 — из названия
     assert digest.check(pan, None) and digest.check(pan, "")
@@ -53,6 +56,9 @@ def test_week_cost():
 def test_bad_days():
     lamp = {"LAMP-01": sales["LAMP-01"]}
     assert "в норме" in digest.render(digest.find_signals(products, lamp), lamp, date)  # спокойный день
+
+    many = [dict(c, advice="я" * 250, by="ИИ") for c in list(cards.values()) * 50]  # большой каталог влезает в Telegram
+    assert len(digest.render(many, sales, date)) < 4096
 
     real, key = digest.ask_llm, os.environ.get("LLM_KEY")
     os.environ["LLM_KEY"] = "test"
